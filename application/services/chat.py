@@ -68,9 +68,11 @@ async def get_user_chats(user_id: int, session: AsyncSession):
     chat_result = []
     for elem in chats:
         chat_result.append({
-            "chat_id": elem[0],
-            "companion_id": elem[1],
-            "username": elem[2]
+            "chat_id": elem.chat_id,
+            "companion": {
+                "id": elem.id,
+                "username": elem.username
+            }
         })
 
     return chat_result
