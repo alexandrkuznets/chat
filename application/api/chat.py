@@ -6,6 +6,7 @@ from application.models.user import User
 from application.models.db_common import db_common
 from application.schemas.chat import ChatCreateSchema, ChatResponseSchema
 from application.services.chat import save_chat_in_db, get_user_chats
+from dependiences.chats import check_chat_access
 
 router = APIRouter(prefix="/chats", tags=["chat"])
 
@@ -27,3 +28,13 @@ async def get_chats(
 ) -> list[ChatResponseSchema]:
     result = await get_user_chats(user_id=current_user.id, session=session)
     return result
+
+
+@router.get("/{chat_id}/messages/")
+async def get_messages_in_chat(
+        chat_id: int,
+        current_user: User = Depends(get_current_user),
+        session: AsyncSession = Depends(db_common.session_getter)
+):
+    chat = await check_chat_access(chat_id=chat_id, current_user_id=current_user.id, session=session)
+    messages = await get_messages()
