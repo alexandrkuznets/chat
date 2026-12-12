@@ -1,6 +1,6 @@
 from typing import List
 
-from sqlalchemy import select, func, or_
+from sqlalchemy import select, func, insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
@@ -91,3 +91,14 @@ async def get_messages_from_db(
     result = await session.execute(query)
     return list(result.scalars().all())
 
+
+async def create_message_in_db(
+        chat_id: int,
+        text: str,
+        current_user_id: int,
+        session: AsyncSession
+) -> Message:
+    message = Message(sender_id=current_user_id, chat_id=chat_id, text=text)
+    session.add(message)
+    await session.commit()
+    return message
