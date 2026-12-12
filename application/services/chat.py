@@ -1,4 +1,6 @@
-from sqlalchemy import select, func
+from typing import List
+
+from sqlalchemy import select, func, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
@@ -7,9 +9,11 @@ from application.exception.chat import ChatBadRequest
 from application.exception.messages import ConversationNotFound
 from application.models.user import User
 from application.models.chat import Chat, ChatParticipant
+from application.models import Message
+from application.schemas.message import MessageResponse
 
 
-async def save_chat_in_db(user_id: int, companion_id:int, session: AsyncSession):
+async def save_chat_in_db(user_id: int, companion_id: int, session: AsyncSession):
     if user_id == companion_id:
         raise ChatBadRequest
     try:
@@ -29,7 +33,6 @@ async def save_chat_in_db(user_id: int, companion_id:int, session: AsyncSession)
         result = await session.execute(query)
         chat_participant = result.scalar_one_or_none()
         if chat_participant:
-
             return chat_participant
 
         chat = Chat()
@@ -76,3 +79,15 @@ async def get_user_chats(user_id: int, session: AsyncSession):
         })
 
     return chat_result
+
+
+async def get_messages_from_db(
+        chat_id: int,
+        offset: int,
+        limit: int,
+        session: AsyncSession,
+) -> List[MessageResponse]:
+    query = select(Message).where(Message.chat_id == chat_id).order_by(Message.date.desc()).offset(offset).limit(limit)
+    result = await session.execute(query)
+    return list(result.scalars().all())
+

@@ -1,12 +1,16 @@
+from typing import List
+
 from fastapi import APIRouter, Depends
+from fastapi.params import Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from application.dependiences.auth import get_current_user
 from application.models.user import User
 from application.models.db_common import db_common
 from application.schemas.chat import ChatCreateSchema, ChatResponseSchema
-from application.services.chat import save_chat_in_db, get_user_chats
+from application.services.chat import save_chat_in_db, get_user_chats, get_messages_from_db
 from dependiences.chats import check_chat_access
+from schemas.message import MessageResponse
 
 router = APIRouter(prefix="/chats", tags=["chat"])
 
@@ -33,8 +37,31 @@ async def get_chats(
 @router.get("/{chat_id}/messages/")
 async def get_messages_in_chat(
         chat_id: int,
+        offset: int = Query(ge=0, le=1000, default=0),
+        limit: int = Query(ge=0, le=300, default=50),
         current_user: User = Depends(get_current_user),
         session: AsyncSession = Depends(db_common.session_getter)
-):
-    chat = await check_chat_access(chat_id=chat_id, current_user_id=current_user.id, session=session)
-    messages = await get_messages()
+) -> List[MessageResponse]:
+    await check_chat_access(chat_id=chat_id, current_user_id=current_user.id, session=session)
+    messages = await get_messages_from_db(
+        chat_id=chat_id,
+        session=session,
+        offset=offset,
+        limit=limit
+    )
+    return messages
+
+
+@router.post("/{chat_id}/messages/")
+async def get_messages_in_chat(
+        chat_id: int,
+        text: str = Query(min_length=1, max_length=5000),
+        current_user: User = Depends(get_current_user),
+        session: AsyncSession = Depends(db_common.session_getter)
+) -> List[MessageResponse]:
+    await check_chat_access(chat_id=chat_id, current_user_id=current_user.id, session=session)
+
+    messages = await get_messages_from_db(
+
+    )
+    return messages
