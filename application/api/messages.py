@@ -29,15 +29,15 @@ router = APIRouter(prefix="/conversation", tags=["messages"])
 #     return result
 
 
-@router.post("/{user_id}/messages/", responses={
-        404: {"description": "Собеседник не найден"},
-    },
-)
-async def send_messages(
-        user_id: int,
-        message: str,
-        current_user: User = Depends(get_current_user),
-        session: AsyncSession = Depends(db_common.session_getter)
-) -> MessageCreate:
-    result = await save_message_in_db(receiver=user_id, sender=current_user.id, text=message, session=session)
-    return result
+# @router.post("/{user_id}/messages/", responses={
+#         404: {"description": "Собеседник не найден"},
+#     },
+# )
+# async def send_messages(
+#         user_id: int,
+#         message: str,
+#         current_user: User = Depends(get_current_user),
+#         session: AsyncSession = Depends(db_common.session_getter)
+# ) -> MessageCreate:
+#     result = await save_message_in_db(receiver=user_id, sender=current_user.id, text=message, session=session)
+#     return result
