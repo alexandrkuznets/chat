@@ -110,7 +110,13 @@ async def websocket_chat(websocket: WebSocket, chat_id: int):
 
     try:
         while True:
-            data = await websocket.receive_json()
+            try:
+                data = await websocket.receive_json()
+            except ValueError:
+                await websocket.send_json({
+                    "error": "Invalid JSON"
+                })
+                continue
 
             try:
                 message_data = MessageCreate.model_validate(data)
@@ -149,4 +155,7 @@ async def websocket_chat(websocket: WebSocket, chat_id: int):
             )
 
     except WebSocketDisconnect:
+        pass
+
+    finally:
         manager.disconnect(chat_id, websocket)
