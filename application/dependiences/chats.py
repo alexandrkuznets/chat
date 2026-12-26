@@ -2,7 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from application.models.chat import Chat, ChatParticipant
-from exception.chat import ChatBadRequestForbidden
+from application.exception.chat import ChatBadRequestForbidden
 
 
 async def check_chat_access(

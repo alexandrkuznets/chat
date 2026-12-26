@@ -11,10 +11,10 @@ from application.models.user import User
 from application.models.db_common import db_common
 from application.schemas.chat import ChatCreateSchema, ChatResponseSchema
 from application.services.chat import save_chat_in_db, get_user_chats, get_messages_from_db, create_message_in_db
-from dependiences.chats import check_chat_access
-from exception.chat import ChatBadRequestForbidden
-from schemas.message import MessageResponse, MessageCreate
-from services.websocket_manager import manager
+from application.dependiences.chats import check_chat_access
+from application.exception.chat import ChatBadRequestForbidden
+from application.schemas.message import MessageResponse, MessageCreate
+from application.services.websocket_manager import manager
 
 router = APIRouter(prefix="/chats", tags=["chat"])
 
